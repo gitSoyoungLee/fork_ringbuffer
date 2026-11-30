@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -27,6 +28,7 @@
 static SharedHistory *g_hist;
 static ServerConfig   g_cfg;
 static pid_t         *g_children;           /* 크기 start_process */
+static pid_t          g_parent_pid;
 
 static volatile sig_atomic_t g_print_flag;  /* SIGALRM / SIGUSR1 */
 static volatile sig_atomic_t g_stop_flag;   /* SIGINT / SIGTERM  */
@@ -93,6 +95,13 @@ static void child_main(int lfd)
     sigset_t none;
     sigemptyset(&none);
     sigprocmask(SIG_SETMASK, &none, NULL);
+
+    /* 부모가 SIGKILL 등으로 갑자기 죽으면 커널이 자식에게 SIGTERM 을 보내게 한다.
+     * (고아 자식이 남아 포트와 공유 메모리를 계속 붙잡는 것을 방지)
+     * prctl 호출 전에 이미 부모가 죽었을 수 있으므로 getppid 로 한 번 더 확인 */
+    prctl(PR_SET_PDEATHSIG, SIGTERM);
+    if (getppid() != g_parent_pid)
+        _exit(0);
 
     for (;;) {
         struct sockaddr_in peer;
@@ -188,6 +197,8 @@ int main(int argc, char **argv)
     int lfd = open_listener(g_cfg.port);
     if (lfd < 0)
         return 1;
+
+    g_parent_pid = getpid();
 
     /* ① 공유 메모리는 fork 전에 생성·초기화 */
     int shmid;

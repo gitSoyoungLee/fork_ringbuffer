@@ -1,0 +1,9 @@
+$ ./build/test_shm 8 100000 10
+[T1] capacity=4, insert No.1..6 -> expect newest-first 6,5,4,3
+  head=2 count=4 total=6 snapshot: 6 5 4 3
+[T2] 8 processes x 100000 inserts = 800000, MaxHistory=10
+  issued=800000 duplicates=0 missing=0 out_of_range=0
+  queue: count=10, newest=800000 oldest=799991, contiguous newest-first=yes
+[T3] child dies while holding the lock (robust mutex)
+  after owner death: insert returned No.1, No.2 (no deadlock)
+RESULT: ALL PASSED

@@ -1,3 +1,6 @@
+build/
+build-nosync/
 experiments/exp1_pointer_in_shm
 experiments/exp2_mutex_scope
 *.o
+results/raw/

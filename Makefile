@@ -12,9 +12,10 @@ endif
 SERVER  := $(BUILD)/server
 LEGACY  := $(BUILD)/legacy_server
 TEST    := $(BUILD)/test_shm
+COUNTER := $(BUILD)/counter
 
-.PHONY: all test load-test compare clean
-all: $(SERVER) $(LEGACY) $(TEST)
+.PHONY: all test compare clean
+all: $(SERVER) $(LEGACY) $(TEST) $(COUNTER)
 
 $(BUILD):
 	mkdir -p $@
@@ -27,6 +28,10 @@ $(LEGACY): legacy/legacy_server.c src/config.c src/config.h | $(BUILD)
 
 $(TEST): tests/test_shm.c src/shm_history.c src/shm_history.h | $(BUILD)
 	$(CC) $(CFLAGS) tests/test_shm.c src/shm_history.c -o $@ $(LDLIBS)
+
+# 직접 측정용 카운터 실험 (mini/)
+$(COUNTER): mini/counter.c | $(BUILD)
+	$(CC) $(CFLAGS) $< -o $@ $(LDLIBS)
 
 test: $(TEST)
 	./$(TEST)

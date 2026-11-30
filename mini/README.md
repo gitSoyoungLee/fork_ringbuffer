@@ -127,9 +127,9 @@ for i in 1 2 3; do ./build/counter; done | grep "global mutex"
 
 중앙값을 바로 뽑으려면 이렇게 실행합니다.
 ```bash
-for i in 1 2 3; do ./build/counter; done | grep "global mutex" | awk '{print $6}' | sort -n | sed -n 2p
+for i in 1 2 3; do ./build/counter; done | grep "global mutex" | sed 's/.*lost= *\([0-9]*\).*/\1/' | sort -n | sed -n 2p
 ```
-- `awk '{print $6}'` = 공백으로 나눈 6번째 칸(lost 값)만 꺼냅니다. `map`에 해당해요.
+- `sed 's/.*lost= *\([0-9]*\).*/\1/'` = 줄에서 `lost=` 뒤의 숫자만 남깁니다. `map(line -> 정규식으로 lost 값 추출)`에 해당해요.
 - `sort -n` = 숫자 크기순으로 정렬합니다.
 - `sed -n 2p` = 2번째 줄, 즉 가운데 값만 출력합니다.
 - `"global mutex"`를 `"no lock"`으로 바꾸면 1번의 중앙값이 나옵니다.
